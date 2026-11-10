@@ -10,7 +10,6 @@ This project uses the **OBF-Psychiatric** dataset to compare movement patterns b
 - [Dataset](#dataset)
 - [Repository structure](#repository-structure)
 - [Setup](#setup)
-- [Team workflow](#team-workflow)
 - [Citation](#citation)
 
 ---
@@ -188,21 +187,6 @@ pip install -r requirements.txt
 ```
 
 Unzip `OBF-Psychiatric Dataset.zip` in the repo root.
-
-## Team workflow
-
-- Everyone uses the **same feature tables** produced by `src/01_features.py`. Request new features; don't compute your own copies.
-- **Statistics:** one row per person. **Machine learning:** split by person (leave-one-subject-out), never by day.
-- Work on a branch, open a pull request, and get one teammate to review before merging into `main`.
-- Clear notebook outputs before committing to keep diffs readable.
-
-| Role | Owner |
-| --- | --- |
-| Data and features | TBC |
-| Statistics: group comparison | TBC |
-| Statistics: severity, medication, figures | TBC |
-| Machine learning | TBC |
-| Report and integration | TBC |
 
 ---
 

@@ -1,29 +1,85 @@
 # Wrist Movement and Mental Health
 
 Can the way people move their wrist, as recorded by a wrist-worn activity sensor, tell us about their mental health?
-This project uses the **OBF-Psychiatric** dataset to compare movement patterns between people with psychiatric conditions and healthy controls. Our main focus is **schizophrenia**.
+This project uses the **OBF-Psychiatric** dataset to compare movement patterns between people with psychiatric conditions and healthy controls. We compare depression, schizophrenia and ADHD, and look at how medication, symptom severity, age and gender relate to movement.
 
 ---
 
 ## Research questions
 
-### Main question
-> **Do wrist movement patterns differ between people with schizophrenia and healthy controls, and can movement alone predict schizophrenia?**
+All four questions use the same movement features, computed per person: mean activity, % inactive (zero) minutes, M10 (most active 10 hours), L5 (least active 5 hours), relative amplitude (RA), interdaily stability (IS) and intradaily variability (IV).
 
-### Sub-questions
+### Q1. How do the conditions differ in wrist movement, and can movement predict and categorise them?
 
-| # | Question | Approach | Data |
-|---|---|---|---|
-| **RQ1** | Do schizophrenia patients differ from controls in activity level and daily rhythm (e.g. mean activity, % inactive minutes, M10, L5, relative amplitude, IS, IV)? | Statistics: Mann-Whitney U, effect sizes, Holm correction, regression adjusted for age and gender | schizophrenia vs control |
-| **RQ2** | Can a machine learning model classify schizophrenia vs control from movement features? | ML: logistic regression and random forest, leave-one-subject-out CV, permutation test | schizophrenia vs control |
-| **RQ3** | Within schizophrenia, is movement related to symptom severity (BPRS) and medication (e.g. clozapine)? | Statistics: Spearman correlation, subgroup comparison | schizophrenia only |
-| **RQ4** | Do depressed patients differ from controls, and does movement track depression severity (MADRS)? | Same methods as RQ1 to RQ3 | depression vs control |
-| **RQ5** *(extension)* | Can movement tell different conditions apart (schizophrenia vs depression; ADHD vs other psychiatric patients)? | ML / statistics | schizophrenia vs depression; ADHD vs clinical |
+**What we ask**
+- How does each condition (depression, schizophrenia, ADHD) differ from healthy controls in activity level and daily rhythm?
+- How do the conditions differ from each other (e.g. schizophrenia vs depression)?
+- Can a model use movement alone to predict whether someone is a patient, and which condition they have?
+
+**How**
+- *Statistics:* Mann-Whitney U per feature, effect sizes, Holm correction; average 24-hour activity curve per group.
+- *Machine learning:* logistic regression and random forest, leave-one-subject-out cross-validation, permutation test against chance.
+  - Binary: each condition vs control.
+  - Multi-class: control vs depression vs schizophrenia.
+  - Within the 2009 cohort: ADHD vs clinical (patients without ADHD).
+
+**Groups compared:** control, depression, schizophrenia (2003 cohort); ADHD vs clinical (2009 cohort). Groups are not compared across cohorts.
+
+### Q2. Does medication make patients' movement look closer to the control group?
+
+**What we ask**
+- Do medicated and unmedicated patients differ in movement?
+- Are medicated patients closer to, or further from, the control group?
+
+**How**
+- Express each patient's features as z-scores relative to the control group (0 = typical control), then compare medicated vs unmedicated patients.
+- Use the trained Q1 model's probability of "control" as a second measure of closeness to control.
+
+**Data available**
+
+| Group | Medication variables |
+|---|---|
+| Schizophrenia | `cloz` (clozapine), `antipsych` (traditional neuroleptic), `moodst` (mood stabiliser) |
+| ADHD and clinical | `med` (any), `med_antidepr`, `med_moodstab`, `med_antipsych`, `med_anxiety_benzo`, `med_sleep`, `med_stimulants` |
+| Depression | none recorded, so Q2 cannot be answered for this group |
+
+**Limitation:** medication was not randomly assigned. Sicker patients may receive more or stronger medication, so we can only report associations, not effects.
+
+### Q3. How does symptom severity relate to movement in each condition?
+
+**What we ask:** within each patient group, do more severe symptoms go with lower, flatter or more irregular movement?
+
+**How:** Spearman correlation between each feature and the severity score; regression adjusted for age and gender.
+
+| Group | Severity score |
+|---|---|
+| Schizophrenia | `bprs` (Brief Psychiatric Rating Scale) |
+| Depression | `madrs1` (MADRS at start), `madrs2` (at end) |
+| ADHD and clinical | `asrs` (ADHD symptoms), `madrs` (depression), `hads_a` / `hads_d` (anxiety / depression) |
+| Control | none (healthy reference) |
+
+Missing scores stay NA; report the number of people used in each test.
+
+### Q4. How do age and gender affect movement, and do they explain the group differences?
+
+**What we ask**
+- Does movement change with age and gender?
+- Are the Q1 to Q3 results still present after accounting for age and gender?
+
+**How**
+- Table 1: age and gender per group, with tests for imbalance (chi-square or Fisher's exact test; Mann-Whitney on age band midpoints).
+- Regression models with group + age + gender; sensitivity analysis within one gender.
+
+**Known imbalances**
+- Schizophrenia is 86% gender 2 (19 of 22) vs 38% of controls (12 of 32).
+- The schizophrenia group is older than the control group.
+- Age is recorded only as bands, and the band widths differ between the 2003 and 2009 cohorts.
 
 ### Expected direction (hypotheses)
-- Schizophrenia: **lower** daytime activity, **more** inactive minutes, **weaker** day/night rhythm (lower RA, lower IS).
-- Higher BPRS is associated with lower or more irregular activity.
-- Medication (especially clozapine) may lower activity. This is a confounder we must discuss.
+- **Q1:** patients show lower daytime activity and weaker day/night rhythms than controls, most strongly in schizophrenia and depression; ADHD shows more fragmented activity (higher IV).
+- **Q2:** sedating medication (e.g. clozapine) is associated with lower activity, moving patients further from controls rather than closer.
+- **Q3:** higher severity scores are associated with lower activity and weaker rhythms.
+- **Q4:** activity decreases with age, so age and gender adjustments will shrink but not remove the group differences.
 
 ---
 

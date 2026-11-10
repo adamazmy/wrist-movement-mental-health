@@ -1,0 +1,19 @@
+# Extracted raw data (unzip OBF-Psychiatric Dataset.zip locally)
+OBF-Psychiatric Dataset/
+
+# Generated outputs
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local tool and editor settings
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

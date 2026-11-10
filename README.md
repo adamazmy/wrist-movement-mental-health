@@ -43,14 +43,6 @@ All four questions use the same movement features, computed per person:
 - How do the conditions differ from each other (e.g. schizophrenia vs depression)?
 - Can a model use movement alone to predict whether someone is a patient, and which condition they have?
 
-**How**
-
-- **Statistics:** Mann-Whitney U per feature, effect sizes, Holm correction, and the average 24-hour activity curve per group.
-- **Machine learning:** logistic regression and random forest, leave-one-subject-out cross-validation, and a permutation test against chance. Models:
-    - each condition vs control (binary)
-    - control vs depression vs schizophrenia (multi-class)
-    - ADHD vs clinical, i.e. patients without ADHD (2009 cohort)
-
 **Groups**
 
 Control, depression and schizophrenia are compared within the 2003 cohort; ADHD and clinical within the 2009 cohort. Groups are never compared across cohorts.
@@ -62,19 +54,6 @@ Control, depression and schizophrenia are compared within the 2003 cohort; ADHD 
 - Do medicated and unmedicated patients differ in movement?
 - Are medicated patients closer to, or further from, the control group?
 
-**How**
-
-- Express each patient's features as z-scores relative to the control group (0 = typical control), then compare medicated vs unmedicated patients.
-- Use the Q1 model's predicted probability of "control" as a second measure of closeness to control.
-
-**Data available**
-
-| Group | Medication variables |
-| --- | --- |
-| Schizophrenia | `cloz` (clozapine), `antipsych` (traditional neuroleptic), `moodst` (mood stabiliser) |
-| ADHD and clinical | `med` (any), `med_antidepr`, `med_moodstab`, `med_antipsych`, `med_anxiety_benzo`, `med_sleep`, `med_stimulants` |
-| Depression | none recorded, so Q2 cannot be answered for this group |
-
 > **Limitation:** medication was not randomly assigned. Sicker patients may receive more or stronger medication, so we can report associations, not causal effects.
 
 ### Q3. How does symptom severity relate to movement?
@@ -83,32 +62,12 @@ Control, depression and schizophrenia are compared within the 2003 cohort; ADHD 
 
 - Within each patient group, do more severe symptoms go with lower, flatter or more irregular movement?
 
-**How**
-
-- Spearman correlation between each feature and the severity score.
-- Regression adjusted for age and gender.
-- Missing scores stay NA; report the number of people used in each test.
-
-**Data available**
-
-| Group | Severity score |
-| --- | --- |
-| Schizophrenia | `bprs` (Brief Psychiatric Rating Scale) |
-| Depression | `madrs1` (MADRS at start), `madrs2` (MADRS at end) |
-| ADHD and clinical | `asrs` (ADHD symptoms), `madrs` (depression), `hads_a` / `hads_d` (anxiety / depression) |
-| Control | none (healthy reference) |
-
 ### Q4. How do age and gender affect movement?
 
 **What we ask**
 
 - Does movement change with age and gender?
 - Are the Q1 to Q3 results still present after accounting for age and gender?
-
-**How**
-
-- Table 1: age and gender per group, with tests for imbalance (chi-square or Fisher's exact test; Mann-Whitney on age band midpoints).
-- Regression models with group + age + gender, and a sensitivity analysis within one gender.
 
 **Known imbalances**
 

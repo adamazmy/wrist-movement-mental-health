@@ -8,7 +8,6 @@ This project uses the **OBF-Psychiatric** dataset to compare movement patterns b
 
 - [Research questions](#research-questions)
 - [Dataset](#dataset)
-- [Cleaning rules](#cleaning-rules-v01)
 - [Repository structure](#repository-structure)
 - [Setup](#setup)
 - [Team workflow](#team-workflow)
@@ -118,15 +117,6 @@ Control, depression and schizophrenia are compared within the 2003 cohort; ADHD 
 - The schizophrenia group is older than the control group.
 - Age is recorded only as bands, and the band widths differ between the 2003 and 2009 cohorts.
 
-### Hypotheses
-
-| # | Expected result |
-| --- | --- |
-| **Q1** | Patients show lower daytime activity and weaker day/night rhythms than controls, most strongly in schizophrenia and depression. ADHD shows more fragmented activity (higher IV). |
-| **Q2** | Sedating medication (e.g. clozapine) is associated with lower activity, moving patients further from controls rather than closer. |
-| **Q3** | Higher severity scores are associated with lower activity and weaker rhythms. |
-| **Q4** | Activity decreases with age; adjusting for age and gender shrinks but does not remove the group differences. |
-
 ---
 
 ## Dataset
@@ -163,20 +153,6 @@ OBF-Psychiatric Dataset/
 ```
 
 The extracted folder is in `.gitignore`. **Never edit the raw CSVs**; all cleaning happens in code.
-
----
-
-## Cleaning rules (v0.1)
-
-Full details per group are in the team's *OBF-Psychiatric Data Cleaning Reference* doc (ask for access).
-
-1. Keep only the first `days × 1440` minutes per person (`days` from the info file). Data after that is mostly non-wear.
-2. A day runs midnight to midnight and is complete if it has at least 1380 minutes. Drop the partial first and last days.
-3. Drop duplicate timestamps (daylight-saving repeats).
-4. Use the **first 7 complete days** per person in the 2003 cohort and the **first 5** in the 2009 cohort.
-5. Medication `med_*` NA → 0. Questionnaire score NA stays NA (never fill with 0).
-
-Any change to these rules bumps the version and is announced to the team.
 
 ---
 

@@ -20,11 +20,6 @@ This project uses the **OBF-Psychiatric** dataset to compare movement patterns b
 | **RQ4** | Do depressed patients differ from controls, and does movement track depression severity (MADRS)? | Same methods as RQ1 to RQ3 | depression vs control |
 | **RQ5** *(extension)* | Can movement tell different conditions apart (schizophrenia vs depression; ADHD vs other psychiatric patients)? | ML / statistics | schizophrenia vs depression; ADHD vs clinical |
 
-### Expected direction (hypotheses)
-- Schizophrenia: **lower** daytime activity, **more** inactive minutes, **weaker** day/night rhythm (lower RA, lower IS).
-- Higher BPRS is associated with lower or more irregular activity.
-- Medication (especially clozapine) may lower activity. This is a confounder we must discuss.
-
 ---
 
 ## Dataset
@@ -53,66 +48,6 @@ OBF-Psychiatric Dataset/
     ├── control/  depression/  schizophrenia/  adhd/  clinical/
     ├── *-info.csv
     └── features.csv
-```
-
-The extracted folder is in `.gitignore`. **Never edit the raw CSVs.** All cleaning happens in code.
-
----
-
-## Cleaning rules (v0.1, summary)
-
-Full details per group are in the team's *OBF-Psychiatric Data Cleaning Reference* doc (ask for access).
-
-1. Keep only the first `days x 1440` minutes per person (`days` from the info file). Data after that is mostly non-wear.
-2. Day = midnight to midnight; a day is complete if it has 1380 minutes or more. Drop partial first and last days.
-3. Drop duplicate timestamps (daylight-saving repeats).
-4. Days per person: **first 7 complete days** (2003 cohort), **first 5** (2009 cohort).
-5. Medication `med_*` NA → 0. Questionnaire scores NA → stay NA (never fill with 0).
-
-Any change to these rules bumps the version and is announced to the team.
-
----
-
-## Repository structure
-
-```
-├── README.md
-├── requirements.txt
-├── OBF-Psychiatric Dataset.zip    raw data (unzip locally)
-├── src/                           shared code, e.g. 01_features.py (data lead owns this)
-├── notebooks/                     02_stats, 03_ml, exploration
-├── outputs/                       generated feature tables and figures (not committed)
-└── report/                        write-up drafts
-```
-
-## Setup
-
-```bash
-git clone <repo-url>
-cd <repo-folder>
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Then unzip `OBF-Psychiatric Dataset.zip` in the repo root.
-
-## Team workflow
-
-- Everyone uses the **same feature tables** produced by `src/01_features.py`. Request new features; don't compute your own copies.
-- **Statistics:** one row per person. **ML:** split by person (leave-one-subject-out), never by day.
-- Work on a branch, open a pull request, and get one teammate to review before merging into `main`.
-- Clear notebook outputs before committing to keep diffs readable.
-
-| Role | Owner |
-|---|---|
-| Data and features | |
-| Statistics: group comparison | |
-| Statistics: severity, medication, figures | |
-| Machine learning | |
-| Report and integration | |
-
----
 
 ## Citation
 

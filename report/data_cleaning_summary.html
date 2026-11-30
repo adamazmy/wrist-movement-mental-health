@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Cleaning Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff5f9;
+    --card: #ffffff;
+    --ink: #4a2338;
+    --muted: #8a5b74;
+    --pink: #ff6fa8;
+    --pink-deep: #d6337a;
+    --pink-soft: #ffe0ee;
+    --pink-line: #ffc2dc;
+    --mint: #dff7ec;
+    --mint-ink: #1f6b4a;
+    --peach: #fff0e0;
+    --peach-ink: #8a4b12;
+    --shadow: 0 6px 24px rgba(214, 51, 122, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image: radial-gradient(var(--pink-line) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font: 16px/1.6 "Nunito", system-ui, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; line-height: 1.2; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 2.8rem); color: var(--pink-deep); }
+  h2 { font-size: 1.45rem; color: var(--pink-deep); margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+  h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  p { margin: 0 0 10px; }
+  code { background: var(--pink-soft); color: var(--pink-deep); padding: 1px 7px; border-radius: 8px; font-size: .9em; }
+
+  .hero { text-align: center; margin-bottom: 32px; }
+  .hero .bow { font-size: 2.6rem; }
+  .hero p { color: var(--muted); max-width: 560px; margin: 10px auto 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 30px; }
+  .stat { background: var(--card); border: 2px solid var(--pink-line); border-radius: 22px; padding: 16px; text-align: center; box-shadow: var(--shadow); }
+  .stat b { display: block; font-family: "Fredoka", sans-serif; font-size: 2rem; color: var(--pink); }
+  .stat span { color: var(--muted); font-size: .9rem; }
+
+  section.card { background: var(--card); border: 2px solid var(--pink-line); border-radius: 26px; padding: 24px; margin-bottom: 22px; box-shadow: var(--shadow); }
+  .emoji { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--pink-soft); font-size: 1.2rem; flex: none; }
+
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 16px 50px; }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 34px; height: 34px; border-radius: 50%; background: var(--pink); color: #fff;
+    font-family: "Fredoka", sans-serif; font-weight: 600; display: grid; place-items: center;
+  }
+  ol.steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 4px; border-left: 2px dashed var(--pink-line); }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .cohort { border-radius: 20px; padding: 18px; background: var(--pink-soft); }
+  .cohort .tag { display: inline-block; background: var(--pink); color: #fff; border-radius: 999px; padding: 2px 12px; font-size: .8rem; font-weight: 700; margin-bottom: 8px; }
+  .cohort ul { margin: 6px 0 0; padding-left: 20px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px dashed var(--pink-line); vertical-align: top; }
+  th { color: var(--pink-deep); font-family: "Fredoka", sans-serif; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 700; margin: 2px 4px 2px 0; }
+  .pill.check { background: var(--mint); color: var(--mint-ink); }
+  .pill.warn { background: var(--peach); color: var(--peach-ink); }
+
+  .callout { border-radius: 18px; padding: 14px 18px; margin-top: 14px; }
+  .callout.ok { background: var(--mint); color: var(--mint-ink); }
+  .callout.note { background: var(--peach); color: var(--peach-ink); }
+
+  footer { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 30px; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #24121c; --card: #321a27; --ink: #ffe3ef; --muted: #e0a9c4;
+      --pink: #ff7fb2; --pink-deep: #ff9cc5; --pink-soft: #4a2236; --pink-line: #5e2c45;
+      --mint: #1d3d30; --mint-ink: #9fe8c6; --peach: #4a3020; --peach-ink: #ffd2a8;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #24121c; --card: #321a27; --ink: #ffe3ef; --muted: #e0a9c4;
+    --pink: #ff7fb2; --pink-deep: #ff9cc5; --pink-soft: #4a2236; --pink-line: #5e2c45;
+    --mint: #1d3d30; --mint-ink: #9fe8c6; --peach: #4a3020; --peach-ink: #ffd2a8;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <div class="bow" aria-hidden="true">🎀</div>
+    <h1>How we cleaned the data</h1>
+    <p>From raw minute-by-minute wrist activity to one tidy row per person, for the OBF-Psychiatric dataset.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>162</b><span>people cleaned</span></div>
+    <div class="stat"><b>5</b><span>groups, 2 cohorts</span></div>
+    <div class="stat"><b>1,399</b><span>full days kept</span></div>
+    <div class="stat"><b>77/77</b><span>2003 people match the authors</span></div>
+  </div>
+
+  <section class="card">
+    <h2><span class="emoji">🧁</span> The recipe</h2>
+    <ol class="steps">
+      <li><h3>Load</h3><p>Read each group's info file and one activity file per person (<code>timestamp</code>, <code>date</code>, <code>activity</code>). The raw CSVs are never edited.</p></li>
+      <li><h3>Fix the clock changes</h3><p>Remove the hour that the autumn clock change records twice, and drop the 23-hour spring clock-change day.</p></li>
+      <li><h3>Pick the study days</h3><p>Keep only complete days of 1,440 minutes, using a separate rule for each cohort (see below).</p></li>
+      <li><h3>Check it</h3><p>Every kept day must have exactly 1,440 minutes with no gaps. For the 2003 cohort, every day must also match the authors' <code>features.csv</code>.</p></li>
+      <li><h3>Tidy the info files</h3><p>Turn <code>NA</code> into real missing values, turn codes into readable True/False columns, and add age-band midpoints.</p></li>
+      <li><h3>Compute the movement features</h3><p><code>mean_act</code>, <code>pct_zero</code>, <code>M10</code>, <code>L5</code>, <code>RA</code>, <code>IS</code> and <code>IV</code> for each person, over their kept days.</p></li>
+      <li><h3>Flag, don't drop</h3><p>Flag people with too few days or possible non-wear so the team can decide what to do with them.</p></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="emoji">📅</span> Choosing the days</h2>
+    <div class="two">
+      <div class="cohort">
+        <span class="tag">2003 cohort</span>
+        <h3>Control · Depression · Schizophrenia</h3>
+        <ul>
+          <li>Drop day 1, which is partial because recording starts mid-day.</li>
+          <li>Keep the next <code>days − 1</code> days.</li>
+          <li>Drop any day shorter than 1,440 minutes.</li>
+          <li>This also cuts the long stretches at the end of some recordings where the device wasn't worn.</li>
+        </ul>
+        <p style="margin-top:10px"><span class="pill check">✓ checked against features.csv</span></p>
+      </div>
+      <div class="cohort">
+        <span class="tag">2009 cohort</span>
+        <h3>ADHD · Clinical</h3>
+        <ul>
+          <li>The authors' <code>features.csv</code> doesn't cover these groups, and <code>days</code> is a fractional recording length.</li>
+          <li>Keep every complete calendar day, which drops the partial first and last days.</li>
+          <li>There are no clock-change problems in these files.</li>
+        </ul>
+        <p style="margin-top:10px"><span class="pill check">✓ 1–9 days per person</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="emoji">⏰</span> Clock changes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>When</th><th>What happened</th><th>What we did</th></tr></thead>
+        <tbody>
+          <tr><td><b>2003-10-26</b><br>autumn</td><td>02:00–02:59 is recorded twice (schizophrenia 11–16)</td><td>Keep the first copy, so the day is 1,440 minutes</td></tr>
+          <tr><td><b>2003-03-30</b><br>spring</td><td>The day is only 23 hours long (control 6, 7, 31, 32)</td><td>Drop that day, as the authors do</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="emoji">🗂️</span> Tidying the info files</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Group</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td><b>All</b></td><td><code>NA</code> becomes a real missing value · <code>age_mid</code> added (the age-band midpoint) · <code>gender</code> kept as the dataset's code (1 or 2)</td></tr>
+          <tr><td><b>Depression</b></td><td><code>afftype</code> becomes bipolar II / unipolar / bipolar I · melancholia, inpatient, married and working become True/False · <code>madrs_change</code> added (second MADRS score minus the first)</td></tr>
+          <tr><td><b>Schizophrenia</b></td><td>Age typo <code>55-60</code> → <code>55-59</code> · paranoid, migraine, clozapine, traditional neuroleptic and mood stabiliser become True/False</td></tr>
+          <tr><td><b>ADHD &amp; Clinical</b></td><td>Diagnosis flags become True/False · in the per-drug <code>med_*</code> columns, <code>NA</code> means "not on it" when <code>med</code> is known</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout note">💭 The depression <code>migraine</code> column (0/1) has no documented coding, so it is left as it is.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="emoji">🚩</span> People to look at</h2>
+    <p>Nobody is removed. These people are flagged in the table so the analysis can include or exclude them on purpose.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Flag</th><th>Who</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill warn">enough_days = False</span></td><td>adhd_26 (1 day), adhd_57 (2), adhd_59 (2)</td><td>Day-to-day measures like IS and IV aren't reliable with fewer than 3 days</td></tr>
+          <tr><td><span class="pill warn">possible_nonwear = True</span></td><td>clinical_32, clinical_36, clinical_70</td><td>A run of zeros longer than 12 hours suggests the device was off. clinical_70 is 65–90% zeros every day.</td></tr>
+          <tr><td><span class="pill warn">device_floor = True</span></td><td>control_22, depression_2, depression_3</td><td>The sensor never reads 0 (its floor is about 3), so % zero minutes reflects the device, not the person. Their <code>pct_zero</code> is left blank; their other features are kept.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="emoji">🎁</span> What you get</h2>
+    <p>Run <code>python src/clean_data.py</code>. These files are written to <code>outputs/</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><td><code>features_all.csv</code></td><td>One row per person (162): info, features and flags</td></tr>
+          <tr><td><code>features_2003.csv</code></td><td>Control, depression and schizophrenia only</td></tr>
+          <tr><td><code>features_2009.csv</code></td><td>ADHD and clinical only</td></tr>
+          <tr><td><code>activity_clean.csv.gz</code></td><td>Cleaned minute-by-minute data, kept days only</td></tr>
+          <tr><td><code>day_selection.csv</code></td><td>Which days were kept for each person, and why</td></tr>
+          <tr><td><code>day_qc.csv</code></td><td>One row per kept day with simple checks (few zeros, flat signal, long zero run). Nothing is removed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout ok">💗 Only compare groups within a cohort. The 2003 and 2009 recordings differ in length and probably in device.</div>
+  </section>
+
+  <footer>Data: OBF-Psychiatric (Garcia-Ceja et al., 2024) ✿ made with love and pandas</footer>
+</main>
+</body>
+</html>

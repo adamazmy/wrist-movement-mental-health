@@ -1,8 +1,19 @@
 # Extracted raw data (unzip OBF-Psychiatric Dataset.zip locally)
 OBF-Psychiatric Dataset/
 
-# Generated outputs
-outputs/
+# Generated outputs: only the cleaned datasets are committed
+outputs/*
+!outputs/features_all.csv
+!outputs/features_2003.csv
+!outputs/features_2009.csv
+!outputs/features_control.csv
+!outputs/features_depression.csv
+!outputs/features_schizophrenia.csv
+!outputs/features_adhd.csv
+!outputs/features_clinical.csv
+!outputs/activity_clean.csv.gz
+!outputs/day_selection.csv
+!outputs/day_qc.csv
 
 # Python
 __pycache__/
@@ -17,3 +28,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+.mcp.json
+.agentsroom/handoff-transcript-*.txt
+.agentsroom/handoff-summary-*.md
+.agentsroom/fork-context-*.txt
+.agentsroom/transfer-context-*.txt
+.agentsroom/handoff-context-*.txt

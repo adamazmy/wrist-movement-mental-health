@@ -122,7 +122,7 @@ The extracted folder is in `.gitignore`. **Never edit the raw CSVs**; all cleani
 ├── OBF-Psychiatric Dataset.zip   raw data (unzip locally)
 ├── src/                          shared code, e.g. 01_features.py (owned by the data lead)
 ├── notebooks/                    02_stats, 03_ml, exploration
-├── outputs/                      generated feature tables and figures (not committed)
+├── outputs/                      cleaned datasets (committed; other outputs are not)
 └── report/                       write-up drafts
 ```
 
@@ -146,6 +146,31 @@ pip install -r requirements.txt
 ```
 
 Unzip `OBF-Psychiatric Dataset.zip` in the repo root.
+
+### Clean the data
+
+```bash
+python src/clean_data.py
+```
+
+This cleans all five groups and writes, to `outputs/`. The cleaned files are committed, so you can use them without re-running the script; re-run it if you change the cleaning rules.
+
+| File | Contents |
+| --- | --- |
+| `features_all.csv` | one row per person (162): cleaned info columns + the seven movement features + QC flags |
+| `features_2003.csv` / `features_2009.csv` | the same, split by cohort (use these for within-cohort comparisons) |
+| `features_<group>.csv` | one file per condition (`control`, `depression`, `schizophrenia`, `adhd`, `clinical`) with only that group's columns; handy for within-group work such as Q3, but use the cohort tables to compare groups |
+| `activity_clean.csv.gz` | cleaned minute-level data, kept days only |
+| `day_selection.csv` | which days were kept per person and why |
+| `day_qc.csv` | one row per kept day with simple checks (`few_zeros`, `flat`, `long_zero_run`); report only |
+
+Rules: 2003 cohort uses the authors' day selection (drop day 1, keep the next `days − 1` complete days), which is checked against `features.csv` on every run. The autumn 2003 clock-change hour is de-duplicated. The 2009 cohort keeps every complete calendar day. Nobody is dropped; check these flags before analysis:
+
+- `enough_days` is False with fewer than 3 days: adhd_26, adhd_57, adhd_59.
+- `possible_nonwear` is True with a zero run of more than 12 h: clinical_32, clinical_36, clinical_70.
+- `device_floor` is True when the sensor almost never reads 0 (its floor is about 3 counts): control_22, depression_2, depression_3. Their `pct_zero` is set to missing because it reflects the device, not behaviour; their other features are kept.
+
+We do **not** remove outlier days by % zero minutes. Very inactive days are what we are studying, and a pooled box-plot rule removes mostly depression days (39 of the 60 days it flags), which would shrink the group differences.
 
 ---
 

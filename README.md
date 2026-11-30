@@ -159,6 +159,7 @@ This cleans all five groups and writes, to `outputs/`. The cleaned files are com
 | --- | --- |
 | `features_all.csv` | one row per person (162): cleaned info columns + the seven movement features + QC flags |
 | `features_2003.csv` / `features_2009.csv` | the same, split by cohort (use these for within-cohort comparisons) |
+| `features_<group>.csv` | one file per condition (`control`, `depression`, `schizophrenia`, `adhd`, `clinical`) with only that group's columns; handy for within-group work such as Q3, but use the cohort tables to compare groups |
 | `activity_clean.csv.gz` | cleaned minute-level data, kept days only |
 | `day_selection.csv` | which days were kept per person and why |
 | `day_qc.csv` | one row per kept day with simple checks (`few_zeros`, `flat`, `long_zero_run`); report only |

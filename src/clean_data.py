@@ -10,6 +10,9 @@ Outputs (in ``outputs/``):
                          day-selection summary, QC columns and the movement features.
 - ``features_2003.csv``  control / depression / schizophrenia only.
 - ``features_2009.csv``  adhd / clinical only.
+- ``features_<group>.csv``  one file per condition (control, depression, schizophrenia,
+                         adhd, clinical) with only that group's columns. Convenience
+                         copies of ``features_all.csv``.
 - ``activity_clean.csv.gz``  the cleaned minute-level data (kept days only), long format:
                          number, group, cohort, timestamp, date, activity.
 - ``day_selection.csv``  which days were kept per person and why.
@@ -328,12 +331,18 @@ def main() -> None:
     for cohort in (2003, 2009):
         part = all_[all_["cohort"] == cohort].dropna(axis=1, how="all")
         part.to_csv(OUT / f"features_{cohort}.csv", index=False)
+    # Convenience copies, one per condition, with only that group's columns. Same rows
+    # and values as features_all.csv; compare groups with the cohort tables.
+    for group in COHORTS:
+        part = all_[all_["group"] == group].dropna(axis=1, how="all")
+        part.to_csv(OUT / f"features_{group}.csv", index=False)
     sel.to_csv(OUT / "day_selection.csv", index=False)
     qc_df = pd.DataFrame(qc)
     qc_df = qc_df[["number"] + [c for c in qc_df.columns if c != "number"]]
     qc_df.to_csv(OUT / "day_qc.csv", index=False)
     pd.concat(minutes, ignore_index=True).to_csv(
-        OUT / "activity_clean.csv.gz", index=False, compression="gzip")
+        OUT / "activity_clean.csv.gz", index=False,
+        compression={"method": "gzip", "mtime": 0})  # fixed header: same data, same bytes
 
     print(f"\nSaved {len(all_)} people x {all_.shape[1]} columns to outputs/features_all.csv")
     flagged = all_[all_["possible_nonwear"] | ~all_["enough_days"] | all_["device_floor"]]

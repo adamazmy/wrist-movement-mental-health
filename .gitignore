@@ -6,6 +6,11 @@ outputs/*
 !outputs/features_all.csv
 !outputs/features_2003.csv
 !outputs/features_2009.csv
+!outputs/features_control.csv
+!outputs/features_depression.csv
+!outputs/features_schizophrenia.csv
+!outputs/features_adhd.csv
+!outputs/features_clinical.csv
 !outputs/activity_clean.csv.gz
 !outputs/day_selection.csv
 !outputs/day_qc.csv

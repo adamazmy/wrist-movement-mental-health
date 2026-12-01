@@ -120,7 +120,10 @@ The extracted folder is in `.gitignore`. **Never edit the raw CSVs**; all cleani
 ├── README.md
 ├── requirements.txt
 ├── OBF-Psychiatric Dataset.zip   raw data (unzip locally)
-├── src/                          shared code, e.g. 01_features.py (owned by the data lead)
+├── src/                          clean_data.py (cleaning) and ml_tools.py (analysis + ML)
+├── app/                          explore_app.py, the interactive explorer
+├── tests/                        python -m pytest tests
+├── docs/                         cleaning_and_features.md: every cleaning step and feature explained
 ├── notebooks/                    02_stats, 03_ml, exploration
 ├── outputs/                      cleaned datasets (committed; other outputs are not)
 └── report/                       write-up drafts
@@ -149,6 +152,8 @@ Unzip `OBF-Psychiatric Dataset.zip` in the repo root.
 
 ### Clean the data
 
+Every cleaning step and every feature column is explained in [docs/cleaning_and_features.md](docs/cleaning_and_features.md).
+
 ```bash
 python src/clean_data.py
 ```
@@ -157,7 +162,7 @@ This cleans all five groups and writes, to `outputs/`. The cleaned files are com
 
 | File | Contents |
 | --- | --- |
-| `features_all.csv` | one row per person (162): cleaned info columns + the seven movement features + QC flags |
+| `features_all.csv` | one row per person (162): cleaned info columns + the nine movement features + QC flags |
 | `features_2003.csv` / `features_2009.csv` | the same, split by cohort (use these for within-cohort comparisons) |
 | `features_<group>.csv` | one file per condition (`control`, `depression`, `schizophrenia`, `adhd`, `clinical`) with only that group's columns; handy for within-group work such as Q3, but use the cohort tables to compare groups |
 | `activity_clean.csv.gz` | cleaned minute-level data, kept days only |
@@ -171,6 +176,38 @@ Rules: 2003 cohort uses the authors' day selection (drop day 1, keep the next `d
 - `device_floor` is True when the sensor almost never reads 0 (its floor is about 3 counts): control_22, depression_2, depression_3. Their `pct_zero` is set to missing because it reflects the device, not behaviour; their other features are kept.
 
 We do **not** remove outlier days by % zero minutes. Very inactive days are what we are studying, and a pooled box-plot rule removes mostly depression days (39 of the 60 days it flags), which would shrink the group differences.
+
+### Explore the data
+
+```bash
+streamlit run app/explore_app.py
+```
+
+Opens an explorer in your browser. Pick a cohort, the groups, and which flagged people to leave out in the sidebar, then:
+
+| Tab | What it does | Research question |
+| --- | --- | --- |
+| Compare groups | box plot of any feature per group, pairwise Mann-Whitney tests (Holm-corrected) with Cliff's delta, and a Kruskal-Wallis table of all features | Q1 |
+| Daily rhythm | average 24-hour activity curve per group, and one person's recording day by day (actogram) | Q1 |
+| Predict diagnosis | logistic regression or random forest, cross-validated per person; balanced accuracy against chance and an age + gender-only baseline, confusion matrix, feature importance, every person's prediction, optional permutation test | Q1, Q4 |
+| Find clusters | PCA map and k-means clusters that never see the diagnosis, then how well clusters match the groups | Q1 |
+| Symptom severity | Spearman correlation of every feature with MADRS, BPRS, ASRS, HADS or WURS inside one group | Q3 |
+| Medication | medicated vs not, inside one group (Mann-Whitney, Holm-corrected) | Q2 |
+
+The same functions work in a notebook:
+
+```python
+import sys; sys.path.insert(0, "src")
+import ml_tools as mt
+
+df = mt.select(mt.load_features(), cohort=2003)        # flagged people left out by default
+mt.feature_overview(df)                                 # which features differ between groups
+res = mt.classify(df, ["control", "depression"], mt.FEATURES)
+res.summary                                             # vs age + gender baseline and chance
+res.importance, res.predictions
+```
+
+Groups from different cohorts are refused, and every model score is cross-validated so nobody is scored by a model trained on them. With 50 to 80 people per cohort, treat results as exploratory.
 
 ---
 

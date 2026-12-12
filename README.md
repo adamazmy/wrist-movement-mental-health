@@ -10,6 +10,7 @@ This project uses the **OBF-Psychiatric** dataset to compare movement patterns b
 - [Dataset](#dataset)
 - [Repository structure](#repository-structure)
 - [Setup](#setup)
+- [Use of AI](#use-of-ai)
 - [Citation](#citation)
 
 ---
@@ -208,6 +209,12 @@ res.importance, res.predictions
 ```
 
 Groups from different cohorts are refused, and every model score is cross-validated so nobody is scored by a model trained on them. With 50 to 80 people per cohort, treat results as exploratory.
+
+---
+
+## Use of AI
+
+We used AI to help with some of the tools in this repository and with proofreading. All research, analysis and notebook exploration are our own.
 
 ---
 
